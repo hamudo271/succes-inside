@@ -15,6 +15,9 @@ export type Interview = {
 export const CHANNEL = {
   handle: '@성공인사이드',
   url: 'https://www.youtube.com/@%EC%84%B1%EA%B3%B5%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C',
+  /** 유튜브 채널 정보란에 걸린 공식 계정 — 2026-09-29 확인. 구조화 데이터 sameAs에 쓴다 */
+  instagram: 'https://www.instagram.com/success.inside.youtube',
+  tiktok: 'https://www.tiktok.com/@success.inside.youtube',
   applyEmail: 'success.inside.kr@gmail.com',
   subscribers: '1.42만',
   totalVideos: 225,

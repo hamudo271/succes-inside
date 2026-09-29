@@ -93,7 +93,8 @@ export default function Home() {
       <section className="hero">
         <HeroVideo poster={HERO_BG} />
         <div className="wrap heroInner">
-          <h1>광주 카센터 사장님의 하루를{' '}<br /><em>{HERO_CASE.viewsText} 명이 봤습니다.</em></h1>
+          {/* H1 첫 줄은 브랜드 — 검색엔진이 이 페이지의 주제를 '성공인사이드'로 읽는다. 숨기지 않고 라벨로 보인다 */}
+          <h1><span className="heroBrand">성공인사이드<i> · 사업가 인터뷰 미디어</i></span>{' '}광주 카센터 사장님의 하루를{' '}<br /><em>{HERO_CASE.viewsText} 명이 봤습니다.</em></h1>
           <p>성공인사이드는 사장님을 찾아가 하루를 찍고, 왜 그렇게 결정했는지 묻습니다.{' '}<br />{CHANNEL.since}년부터 {CHANNEL.interviews}명의 사장님이 출연했습니다.</p>
           <div className="heroBtns">
             <Link className="btnPrimary pulseBtn" href="/apply">출연 신청하기 <ArrowUpRight size={18} /></Link>

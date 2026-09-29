@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import JsonLd from './components/JsonLd';
 import { siteGraph } from '../lib/schema';
+import { CHANNEL } from './interviews/data';
 import './globals.css';
 
 const SITE = 'https://successinside.kr';
 const TITLE = '성공인사이드 | 사업가의 하루를 기록하는 인터뷰 미디어';
-const DESC = '성공한 결과가 아니라 결정의 이유를 남깁니다. 2023년 광주에서 시작해 46명의 사장님의 하루를 따라갔고, 숏폼까지 합쳐 1,366만 번 재생됐습니다.';
+// 검색 결과 설명문 — 브랜드명으로 시작해야 '성공인사이드' 검색과 이 페이지가 바로 이어진다.
+const DESC = `성공인사이드는 사장님의 하루를 따라가 결정의 이유를 기록하는 인터뷰 미디어입니다. ` +
+  `${CHANNEL.since}년 ${CHANNEL.origin}에서 시작해 ${CHANNEL.interviews}명이 출연했고, 숏폼까지 합쳐 ${CHANNEL.channelViewsText} 번 재생됐습니다.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -63,7 +66,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
       </head>
       <body>
-        <JsonLd data={siteGraph()} />
+        {siteGraph().map(d => <JsonLd key={d['@type']} data={d} />)}
         {children}
       </body>
     </html>

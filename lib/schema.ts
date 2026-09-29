@@ -11,22 +11,29 @@ import { CHANNEL } from '../app/interviews/data';
 export const ORG_ID = `${SITE}/#organization`;
 export const SITE_ID = `${SITE}/#website`;
 
-/** 발행 주체 — 로고·연락처·유튜브 채널까지 한 곳에서 정의하고 나머지는 @id로 참조한다. */
+/** 사람들이 실제로 치는 표기 — 띄어 쓴 것, 영문. 검색엔진이 같은 이름으로 묶게 한다. */
+const ALT_NAMES = ['성공 인사이드', 'Success Inside', 'SuccessInside'];
+
+/**
+ * 발행 주체 — 로고·연락처·공식 채널까지 한 곳에서 정의하고 나머지는 @id로 참조한다.
+ * sameAs는 네이버 서치어드바이저 '연관 채널'과 구글 지식 패널이 읽는다 —
+ * 이 사이트와 유튜브·인스타그램·틱톡이 같은 주체라는 진술이다.
+ */
 export function organization() {
   return {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: '성공인사이드',
-    alternateName: 'Success Inside',
+    alternateName: ALT_NAMES,
     url: SITE,
     description:
-      '성공한 결과가 아니라 결정의 이유를 남기는 인터뷰 미디어. ' +
+      '성공인사이드는 사장님의 하루를 따라가 결정의 이유를 기록하는 인터뷰 미디어입니다. ' +
       `${CHANNEL.since}년부터 ${CHANNEL.interviews}명의 사장님을 찾아가 하루를 기록했습니다.`,
     email: CHANNEL.applyEmail,
     foundingDate: CHANNEL.since,
     logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 },
     image: `${SITE}/og.jpg`,
-    sameAs: [CHANNEL.url],
+    sameAs: [CHANNEL.url, CHANNEL.instagram, CHANNEL.tiktok],
     areaServed: { '@type': 'Country', name: '대한민국' },
     knowsLanguage: 'ko-KR',
   };
@@ -38,15 +45,23 @@ export function website() {
     '@id': SITE_ID,
     url: SITE,
     name: '성공인사이드',
+    alternateName: ALT_NAMES,
     description: '사업가의 하루를 기록하는 인터뷰 미디어',
     inLanguage: 'ko-KR',
     publisher: { '@id': ORG_ID },
   };
 }
 
-/** 사이트 어디에나 들어가는 뿌리 — 레이아웃에서 한 번만 심는다. */
+/**
+ * 사이트 어디에나 들어가는 뿌리 — 레이아웃에서 한 번만 심는다.
+ * @graph로 묶지 않고 블록 두 개로 낸다. 네이버 '연관 채널' 안내가 최상위에 @context·@type·sameAs가
+ * 있는 모양만 예로 들기 때문이다. @id가 그대로라 구글은 페이지 안의 다른 블록과 똑같이 잇는다.
+ */
 export function siteGraph() {
-  return { '@context': 'https://schema.org', '@graph': [organization(), website()] };
+  return [
+    { '@context': 'https://schema.org', ...organization() },
+    { '@context': 'https://schema.org', ...website() },
+  ];
 }
 
 type Crumb = { name: string; path: string };
