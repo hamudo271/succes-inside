@@ -14,13 +14,17 @@ function createPool(): Pool {
   const url = process.env.DATABASE_URL!;
   // Railway 내부 네트워크(*.railway.internal)는 TLS를 쓰지 않는다.
   const internal = url.includes('.railway.internal') || url.includes('localhost') || url.includes('127.0.0.1');
-  return new Pool({
+  const pool = new Pool({
     connectionString: url,
     ssl: internal ? undefined : { rejectUnauthorized: false },
     max: 5,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
   });
+  // 유휴 커넥션이 서버 쪽에서 끊기면(DB 재시작·점검·네트워크 끊김) 풀이 'error'를 낸다.
+  // 듣는 쪽이 없으면 Node는 이 이벤트를 던져서 서버 프로세스 전체가 죽는다 — 다음 요청은 새 커넥션을 열면 그만이다.
+  pool.on('error', err => console.error('[db] idle client error (ignored):', err.message));
+  return pool;
 }
 
 export function getPool(): Pool {
