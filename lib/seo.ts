@@ -5,6 +5,14 @@ export const SITE = 'https://successinside.kr';
 /** app/layout.tsx의 title.template과 같아야 한다 — 검색 결과에 실제로 붙는 꼬리. */
 export const TITLE_SUFFIX = ' | 성공인사이드';
 
+/**
+ * 사이트 공통 공유 이미지 — scripts/og-image.mjs로 만든다.
+ * 그림을 다시 만들면 v를 올린다. 주소가 같으면 카카오톡·페이스북·Cloudflare가 옛 그림을 계속 준다.
+ */
+export const OG_IMAGE = '/og.jpg?v=2';
+/** 이미지 속 헤드라인 그대로 — 대체 텍스트는 그림이 말하는 것을 옮긴다. */
+export const OG_ALT = '전국의 사장님들의 노하우를 성공인사이드에서 확인 가능합니다.';
+
 /** 구글은 약 600px, 네이버는 한글 30자 안팎에서 제목을 자른다. 한글 30자 ≈ 폭 60. */
 export const TITLE_MAX = 60;
 /** 설명은 폭 80~160 (한글 40~80자). 너무 짧으면 검색엔진이 본문을 임의로 뽑는다. */
@@ -74,9 +82,9 @@ export function pageMeta(o: { path: string; title: string; description: string; 
       url: o.path,
       title: full,
       description: o.description,
-      images: [{ url: '/og.jpg', width: 1200, height: 630, alt: '성공인사이드 — 사업가의 하루를 기록하는 인터뷰 미디어' }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: OG_ALT }],
     },
-    twitter: { card: 'summary_large_image' as const, title: full, description: o.description, images: ['/og.jpg'] },
+    twitter: { card: 'summary_large_image' as const, title: full, description: o.description, images: [OG_IMAGE] },
   };
 }
 

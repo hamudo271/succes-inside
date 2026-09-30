@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getColumns } from '../lib/columns';
-import { SITE } from '../lib/seo';
+import { SITE, OG_IMAGE } from '../lib/seo';
 
 /**
  * 요청마다 만든다 — 관리자가 칼럼을 발행·비공개·삭제하면 다음 요청부터 바로 반영된다.
@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: { path: string; priority: number; freq: 'daily' | 'weekly' | 'monthly'; images?: string[] }[] = [
-    { path: '', priority: 1, freq: 'weekly', images: [`${SITE}/og.jpg`, `${SITE}/hero.jpg`] },
+    { path: '', priority: 1, freq: 'weekly', images: [`${SITE}${OG_IMAGE}`, `${SITE}/hero.jpg`] },
     { path: '/interviews', priority: 0.9, freq: 'weekly' },
     { path: '/columns', priority: 0.8, freq: 'weekly' },
     { path: '/programs', priority: 0.7, freq: 'monthly' },

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import JsonLd from './components/JsonLd';
 import { siteGraph } from '../lib/schema';
 import { CHANNEL } from './interviews/data';
+import { OG_IMAGE, OG_ALT } from '../lib/seo';
 import './globals.css';
 
 const SITE = 'https://successinside.kr';
@@ -43,13 +44,13 @@ export const metadata: Metadata = {
     url: SITE,
     title: TITLE,
     description: DESC,
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: '성공인사이드 — 사업가의 하루를 기록하는 인터뷰 미디어' }],
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: OG_ALT }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: DESC,
-    images: ['/og.jpg'],
+    images: [OG_IMAGE],
   },
 };
 

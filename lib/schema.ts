@@ -5,7 +5,7 @@
  * 페이지가 말하지 않는 것을 여기서 주장하면 잘못된 정보를 배포하는 것이 된다.
  * 그래서 가격·평점·재고처럼 확인되지 않은 항목은 비워 둔다.
  */
-import { SITE } from './seo';
+import { SITE, OG_IMAGE } from './seo';
 import { CHANNEL } from '../app/interviews/data';
 
 export const ORG_ID = `${SITE}/#organization`;
@@ -32,7 +32,7 @@ export function organization() {
     email: CHANNEL.applyEmail,
     foundingDate: CHANNEL.since,
     logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 },
-    image: `${SITE}/og.jpg`,
+    image: `${SITE}${OG_IMAGE}`,
     sameAs: [CHANNEL.url, CHANNEL.instagram, CHANNEL.tiktok],
     areaServed: { '@type': 'Country', name: '대한민국' },
     knowsLanguage: 'ko-KR',
