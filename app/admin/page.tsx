@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { PenLine, LogOut, Eye, EyeOff, Trash2, Star, ExternalLink, MailOpen, Mail, Users, UserCog, Download, ImageMinus } from 'lucide-react';
+import { PenLine, LogOut, Eye, EyeOff, Trash2, Star, ExternalLink, MailOpen, Mail, Users, UserCog, Download, ImageMinus, RefreshCw } from 'lucide-react';
 import { getSessionUser } from '../../lib/auth';
 import { getAllColumnsForAdmin, getApplications, getSubscriberStats, getImageStats } from '../../lib/columns';
 import ConfirmSubmit from './ConfirmSubmit';
-import { logoutAction, deleteColumnAction, togglePublishAction, toggleApplicationReadAction, deleteApplicationAction, cleanupImagesAction } from './actions';
+import { logoutAction, deleteColumnAction, togglePublishAction, toggleApplicationReadAction, deleteApplicationAction, cleanupImagesAction, reindexAllAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +15,7 @@ const fmt = (s: string) => {
 
 export default async function AdminHome({
   searchParams,
-}: { searchParams: Promise<{ deleted?: string; cleaned?: string }> }) {
+}: { searchParams: Promise<{ deleted?: string; cleaned?: string; reindexed?: string }> }) {
   const user = await getSessionUser();
   if (!user) redirect('/admin/login');
 
@@ -33,6 +33,10 @@ export default async function AdminHome({
         <div className="admTopActions">
           <Link className="admUser" href="/admin/account" title="계정 설정"><UserCog size={13} /> {user.username}</Link>
           <Link className="admBtn" href="/admin/new"><PenLine size={15} /> 새 칼럼</Link>
+          {/* 발행할 때마다 자동으로 알리지만, 밀린 글이 있거나 색인이 안 잡히면 전부 다시 */}
+          <form action={reindexAllAction}>
+            <button className="admBtn ghost" type="submit" title="공개된 칼럼 전부를 네이버·Bing에 다시 알립니다"><RefreshCw size={15} /> 색인 다시 알리기</button>
+          </form>
           <form action={logoutAction}>
             <button className="admBtn ghost" type="submit"><LogOut size={15} /> 로그아웃</button>
           </form>
@@ -40,6 +44,7 @@ export default async function AdminHome({
       </header>
 
       {sp.deleted && <p className="admFlash">삭제했습니다.</p>}
+      {sp.reindexed !== undefined && <p className="admFlash">{Number(sp.reindexed) >= 0 ? `공개 칼럼 ${sp.reindexed}편을 네이버·Bing에 알렸습니다. 색인까지는 보통 며칠 걸립니다.` : '검색엔진 알림이 실패했습니다. 잠시 뒤 다시 눌러 주세요.'}</p>}
       {sp.cleaned !== undefined && <p className="admFlash">{Number(sp.cleaned) > 0 ? `안 쓰는 사진 ${sp.cleaned}장을 지웠습니다.` : '지울 사진이 없습니다 — 올린 사진이 전부 본문에 쓰이고 있습니다.'}</p>}
 
       {rows.length === 0 ? (

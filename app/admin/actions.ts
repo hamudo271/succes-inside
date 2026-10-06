@@ -5,6 +5,8 @@ import { headers } from 'next/headers';
 import { query, dbEnabled } from '../../lib/db';
 import { slugify, parseKeywords, stripSiteName } from '../../lib/seo';
 import { imagePara, plainText } from '../../lib/inline';
+import { notifyIndexNow, columnUrls } from '../../lib/indexnow';
+import { SITE } from '../../lib/seo';
 import {
   verifyPassword, hashPassword, passwordProblem, createSession, destroySession, requireAdmin,
   assertSameOrigin, isLockedOut, recordAttempt, clientIp, revokeOtherSessions,
@@ -148,6 +150,8 @@ export type SaveState = {
   error?: string; ok?: boolean;
   /** 저장이 되면 — 새 글은 여기서 id를 처음 받고, 주소는 서버가 정한 것으로 맞춘다 */
   id?: number; slug?: string; publishedAt?: string | null; savedAt?: string;
+  /** 검색엔진 알림 결과 — 'skip'은 초안이라 알릴 게 없었다는 뜻 */
+  indexNow?: 'ok' | 'fail' | 'skip';
 };
 
 export async function saveColumnAction(_prev: SaveState, form: FormData): Promise<SaveState> {
@@ -185,6 +189,9 @@ export async function saveColumnAction(_prev: SaveState, form: FormData): Promis
 
   let savedId = id;
   let publishedAt: string | null = null;
+  // 저장 전 상태 — 주소가 바뀌거나 비공개로 돌아가면 옛 주소도 알려야 검색엔진이 404를 확인한다
+  const before = id === null ? null
+    : (await query<{ slug: string; published: boolean }>(`select slug, published from columns where id = $1`, [id]))[0] ?? null;
   try {
     if (id === null) {
       const rows = await query<{ id: number; published_at: Date | null }>(
@@ -229,8 +236,15 @@ export async function saveColumnAction(_prev: SaveState, form: FormData): Promis
   revalidatePath('/columns');
   revalidatePath(`/columns/${slug}`);
   revalidatePath('/admin');
+
+  // 공개된 글이 생기거나 바뀌었거나, 공개였던 글이 내려갔으면 검색엔진에 알린다. 초안끼리는 알릴 게 없다.
+  let indexNow: 'ok' | 'fail' | 'skip' = 'skip';
+  if (published || before?.published) {
+    const r = await notifyIndexNow(columnUrls(slug, before?.slug));
+    indexNow = r.ok ? 'ok' : 'fail';
+  }
   // 제자리에서 계속 쓴다 — 목록으로 튕기지 않는다.
-  return { ok: true, id: savedId!, slug, publishedAt, savedAt: new Date().toISOString() };
+  return { ok: true, id: savedId!, slug, publishedAt, savedAt: new Date().toISOString(), indexNow };
 }
 
 /**
@@ -256,9 +270,11 @@ export async function deleteColumnAction(form: FormData): Promise<void> {
   await requireAdmin();
   const id = Number(String(form.get('id') ?? ''));
   if (!Number.isInteger(id)) return;
+  const gone = (await query<{ slug: string; published: boolean }>(`select slug, published from columns where id = $1`, [id]))[0];
   await query(`delete from columns where id = $1`, [id]);
   revalidatePath('/columns');
   revalidatePath('/admin');
+  if (gone?.published) await notifyIndexNow(columnUrls(gone.slug));   // 다시 와서 404를 보게
   redirect('/admin?deleted=1');
 }
 
@@ -267,16 +283,28 @@ export async function togglePublishAction(form: FormData): Promise<void> {
   await requireAdmin();
   const id = Number(String(form.get('id') ?? ''));
   if (!Number.isInteger(id)) return;
-  await query(
+  const rows = await query<{ slug: string }>(
     `update columns
         set published = not published,
             published_at = case when not published and published_at is null then now() else published_at end,
             updated_at = now()
-      where id = $1`,
+      where id = $1
+      returning slug`,
     [id],
   );
   revalidatePath('/columns');
   revalidatePath('/admin');
+  if (rows[0]) await notifyIndexNow(columnUrls(rows[0].slug));   // 공개로 켜든 끄든 — 다시 와서 보게
+}
+
+/** 공개된 칼럼 전부를 검색엔진에 다시 알린다 — 밀린 글이 있거나, 색인이 안 잡힐 때. */
+export async function reindexAllAction(): Promise<void> {
+  await assertSameOrigin();
+  await requireAdmin();
+  const rows = await query<{ slug: string }>(`select slug from columns where published = true`);
+  const r = await notifyIndexNow([`${SITE}/columns`, ...rows.map(x => `${SITE}/columns/${x.slug}`)]);
+  revalidatePath('/admin');
+  redirect(`/admin?reindexed=${r.ok ? rows.length : -1}`);
 }
 
 /* ─────────── 출연 신청 관리 ─────────── */

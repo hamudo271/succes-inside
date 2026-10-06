@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: '%s | 성공인사이드' },
   description: DESC,
   applicationName: '성공인사이드',
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', types: { 'application/rss+xml': [{ url: '/rss.xml', title: '성공인사이드 칼럼' }] } },
   keywords: ['성공인사이드', '사업가 인터뷰', '자영업', '창업', '브랜드 자산', '인터뷰 미디어'],
   // 검색 결과에 큰 썸네일과 긴 발췌를 허용한다 — 리치 결과 자격 조건이다.
   robots: {

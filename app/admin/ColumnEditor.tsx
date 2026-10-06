@@ -345,7 +345,9 @@ export default function ColumnEditor({ initial = {} }: { initial?: EditorValues 
           </button>
           <Link className="admBtn ghost" href="/admin" onClick={leaveGuard}>목록으로</Link>
           <span className="admSaved" aria-live="polite">
-            {savedAt && !dirty && <><Check size={13} strokeWidth={3} /> 저장됨 · {fmtTime(savedAt)}</>}
+            {savedAt && !dirty && <><Check size={13} strokeWidth={3} /> 저장됨 · {fmtTime(savedAt)}
+              {state.indexNow === 'ok' && <em className="admIdx">· 네이버·Bing에 알렸습니다</em>}
+              {state.indexNow === 'fail' && <em className="admIdx bad">· 검색엔진 알림 실패 — 목록의 '색인 다시 알리기'로 다시 보낼 수 있습니다</em>}</>}
             {savedAt && dirty && <>마지막 저장 {fmtTime(savedAt)} · 그 뒤로 고친 게 있습니다</>}
             {!savedAt && dirty && id && '고친 게 있습니다 — 저장하세요'}
           </span>
