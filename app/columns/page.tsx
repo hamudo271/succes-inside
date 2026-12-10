@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getColumns } from '../../lib/columns';
-import ColumnsView from './ColumnsView';
+import ColumnsView, { type ColumnCard } from './ColumnsView';
 import JsonLd from '../components/JsonLd';
 import { pageMeta, SITE } from '../../lib/seo';
 import { breadcrumb, ORG_ID, SITE_ID } from '../../lib/schema';
@@ -46,5 +46,9 @@ export default async function ColumnsPage() {
     ],
   };
 
-  return <><JsonLd data={schema} /><ColumnsView featured={featured} list={list} /></>;
+  // 목록 화면은 클라이언트 컴포넌트라 받은 값이 전부 HTML에 실린다. 본문(intro·sections·outro)까지
+  // 넘기면 글 48편의 전문이 목록 한 장에 실려 430KB가 됐다 — 카드에 쓰는 칸만 넘긴다.
+  const card = (c: (typeof all)[number]): ColumnCard =>
+    ({ id: c.id, cat: c.cat, title: c.title, excerpt: c.excerpt, quote: c.quote, date: c.date, read: c.read });
+  return <><JsonLd data={schema} /><ColumnsView featured={card(featured)} list={list.map(card)} /></>;
 }

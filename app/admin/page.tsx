@@ -4,14 +4,13 @@ import { PenLine, LogOut, Eye, EyeOff, Trash2, Star, ExternalLink, MailOpen, Mai
 import { getSessionUser } from '../../lib/auth';
 import { getAllColumnsForAdmin, getApplications, getSubscriberStats, getImageStats } from '../../lib/columns';
 import ConfirmSubmit from './ConfirmSubmit';
+import { kstDot } from '../../lib/kst';
 import { logoutAction, deleteColumnAction, togglePublishAction, toggleApplicationReadAction, deleteApplicationAction, cleanupImagesAction, reindexAllAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-const fmt = (s: string) => {
-  const d = new Date(s);
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-};
+// 서버는 UTC — 한국 시간으로 적는다
+const fmt = (s: string) => kstDot(s);
 
 export default async function AdminHome({
   searchParams,

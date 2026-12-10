@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 import Para from '../Para';
 import { plainText } from '../../../lib/inline';
-import { getColumns, getColumn, getColumnPreview } from '../../../lib/columns';
+import { getColumns, getColumn, getColumnPreview, neighbors } from '../../../lib/columns';
 import { SITE } from '../../../lib/seo';
 import { ORG_ID, SITE_ID } from '../../../lib/schema';
 import CtaBand from '../../components/CtaBand';
@@ -54,11 +54,9 @@ export default async function ColumnDetail({ params }: Params) {
   if (!post) notFound();
   const draft = !published;
 
-  const columns = await getColumns();
-  const related = [
-    ...columns.filter(c => c.id !== post.id && c.cat === post.cat),
-    ...columns.filter(c => c.id !== post.id && c.cat !== post.cat),
-  ].slice(0, 2);
+  // 하단 '이어서 읽기' — 목록 차례의 바로 앞뒤 글. (전에는 같은 분류 최신 두 편을 골라, 분류가 거의 다
+  // '창업'이라 모든 글 하단에 같은 두 편만 나오고 그 둘 사이를 맴돌았다.)
+  const { newer, older } = neighbors(await getColumns(), post.id);
 
   // 구조화 데이터 — 구글·네이버가 글의 정체(기사, 작성자, 날짜, 위치)를 읽는다.
   const url = `${SITE}/columns/${post.id}`;
@@ -129,11 +127,11 @@ export default async function ColumnDetail({ params }: Params) {
         </div>
 
         <div className="wrap"><div className="clArt">
-          {post.intro.map(p => <Para key={p} text={p} />)}
+          {post.intro.map((p, i) => <Para key={i} text={p} />)}
           <div className="clPull"><i>“</i><p>{post.quote}</p></div>
-          {post.sections.map(s => <section key={s.h}>
+          {post.sections.map((s, si) => <section key={si}>
             <h2>{s.h}</h2>
-            {s.ps.map(p => <Para key={p} text={p} />)}
+            {s.ps.map((p, i) => <Para key={i} text={p} />)}
           </section>)}
           {post.outro && <Para className="clOutro" text={post.outro} />}
 
@@ -147,15 +145,37 @@ export default async function ColumnDetail({ params }: Params) {
         </div></div>
       </article>
 
-      <section className="wrap clSection">
-        <div className="clHead"><small>다음 글</small><h2>이어서 읽기</h2></div>
-        <div className="clGrid">{related.map(c => <Link className="clCard" key={c.id} href={`/columns/${c.id}`}>
-          <div className="clMetaLine"><span>{c.cat}</span><span>{c.date}</span><span><Clock size={11} /> {c.read}</span></div>
-          <h3>{c.title}</h3>
-          <p>{c.excerpt}</p>
-          <span className="clMore">읽어보기 <ArrowUpRight size={13} /></span>
-        </Link>)}</div>
-      </section>
+      {!draft && (
+        <nav className="wrap clSection" aria-label="이전 글과 다음 글">
+          <div className="clHead"><small>칼럼 목록 차례대로</small><h2>이어서 읽기</h2></div>
+          <div className="clPager">
+            {newer ? (
+              <Link className="clPage prev" href={`/columns/${newer.id}`} rel="prev">
+                <small><ArrowLeft size={13} /> 이전 글 · {newer.date}</small>
+                <h3>{newer.title}</h3>
+                <p>{newer.excerpt}</p>
+              </Link>
+            ) : (
+              <Link className="clPage prev edge" href="/columns">
+                <small><ArrowLeft size={13} /> 가장 최근 글입니다</small>
+                <h3>칼럼 목록으로</h3>
+              </Link>
+            )}
+            {older ? (
+              <Link className="clPage next" href={`/columns/${older.id}`} rel="next">
+                <small>다음 글 · {older.date} <ArrowRight size={13} /></small>
+                <h3>{older.title}</h3>
+                <p>{older.excerpt}</p>
+              </Link>
+            ) : (
+              <Link className="clPage next edge" href="/columns">
+                <small>마지막 글입니다 <ArrowRight size={13} /></small>
+                <h3>칼럼 목록으로</h3>
+              </Link>
+            )}
+          </div>
+        </nav>
+      )}
 
       <CtaBand
         title={<>읽는 쪽에서{' '}<br />기록되는 쪽으로.</>}

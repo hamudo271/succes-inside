@@ -65,6 +65,16 @@
 
 /* 칼럼 목록 — 얇은 보더 화이트 카드(상세로 이동하는 링크) */
 .clGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s6)}
+/* 상세 하단 — 이전 글 | 다음 글. 다음 글은 오른쪽 정렬로 진행 방향을 보여준다 */
+.clPager{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s6);margin-top:var(--s4)}
+.clPage{display:flex;flex-direction:column;gap:10px;padding:var(--s4) 0 var(--s5);border-top:1px solid var(--wnLine);min-width:0}
+.clPage.next{text-align:right;align-items:flex-end}
+.clPage small{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--wnOrangeText);letter-spacing:.02em}
+.clPage h3{font-size:19px;line-height:1.45;letter-spacing:-.7px;margin:0;color:var(--wnInk);transition:color .15s;text-wrap:balance}
+.clPage:hover h3{color:var(--wnOrangeText)}
+.clPage p{font-size:13.5px;line-height:1.75;color:var(--wnMuted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clPage.edge small{color:var(--wnMuted)}
+.clPage.edge h3{font-size:16px;color:var(--wnInk2)}
 .clCard{display:flex;flex-direction:column;padding:var(--s4) 0 var(--s5);border-top:1px solid var(--wnLine)}
 .clCard h3{font-size:19px;line-height:1.45;letter-spacing:-.7px;margin:12px 0 8px;color:var(--wnInk);transition:color .15s;text-wrap:balance}
 .clCard:hover h3{color:var(--wnOrangeText)}
@@ -129,6 +139,8 @@
   .clFeature{grid-template-columns:1fr;gap:var(--s5)}
   .clFeatureQuote{border-left:0;border-top:1px solid var(--wnLine);padding-left:0;padding-top:var(--s4)}
   .clGrid{grid-template-columns:1fr}
+  .clPager{grid-template-columns:1fr}
+  .clPage.next{text-align:left;align-items:flex-start}
 }
 @media(max-width:620px){
   .clCats button{padding:13px 16px}

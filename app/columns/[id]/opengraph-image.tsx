@@ -26,7 +26,10 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
   if (!post) notFound();   // 미공개·없는 글은 카드도 없다
 
-  const raw = post.seoTitle || post.title;
+  // 카드 폰트(KS 서브셋)에는 전각 문장부호가 없다 — ｜ 같은 글자가 빈칸으로 찍혀서 반각으로 바꾼다.
+  const raw = (post.seoTitle || post.title)
+    .replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/\s*\|\s*/g, ' | ').replace(/\s+/g, ' ').trim();
   const title = raw.length > 64 ? raw.slice(0, 63) + '…' : raw;
   const fontSize = title.length <= 18 ? 82 : title.length <= 30 ? 68 : title.length <= 46 ? 56 : 48;
   const markSrc = `data:image/svg+xml;base64,${mark.toString('base64')}`;

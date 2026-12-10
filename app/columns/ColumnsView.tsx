@@ -13,13 +13,16 @@ import './columns.css';
 
 import type { ColumnPost } from './data';
 
-export default function ColumnsView({ featured, list }: { featured: ColumnPost; list: ColumnPost[] }) {
+/** 목록 카드에 쓰는 칸만 — 본문은 상세 페이지에서. */
+export type ColumnCard = Pick<ColumnPost, 'id' | 'cat' | 'title' | 'excerpt' | 'quote' | 'date' | 'read'>;
+
+export default function ColumnsView({ featured, list }: { featured: ColumnCard; list: ColumnCard[] }) {
   const [cat, setCat] = useState('전체');
-  const filtered = useMemo(() => list.filter(c => cat === '전체' || c.cat === cat), [cat]);
+  const filtered = useMemo(() => list.filter(c => cat === '전체' || c.cat === cat), [cat, list]);
 
   // 히어로에 세울 문장 셋 — 이번 주 칼럼은 바로 아래에서 다시 나오므로 뺀다
   const voices = list.filter(c => c.quote).slice(0, 3);
-  const all = [featured, ...list];
+  const all = useMemo(() => [featured, ...list], [featured, list]);
   // 탭은 발행된 글의 카테고리로 — 편집기에서 새 이름을 쓰면 여기 탭도 생긴다.
   const cats = useMemo(() => catTabs(all.map(c => c.cat)), [all]);
   const catCount = new Set(all.map(c => c.cat)).size;

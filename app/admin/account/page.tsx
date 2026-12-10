@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { kstDotTime } from '../../../lib/kst';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, LogOut, Monitor } from 'lucide-react';
 import { getSessionUser, getAccountInfo } from '../../../lib/auth';
@@ -8,12 +9,7 @@ import PasswordForm from './PasswordForm';
 
 export const dynamic = 'force-dynamic';
 
-const fmt = (s: string | null) => {
-  if (!s) return '기록 없음';
-  const d = new Date(s);
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} `
-    + `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+const fmt = (s: string | null) => (s ? kstDotTime(s) : '기록 없음');   // 서버는 UTC — 한국 시간으로
 
 export default async function AccountPage() {
   const user = await getSessionUser();

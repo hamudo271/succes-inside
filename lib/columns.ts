@@ -3,6 +3,7 @@ import { tryQuery } from './db';
 import { getSessionUser } from './auth';
 import { columns as staticColumns, type ColumnPost } from '../app/columns/data';
 import { parseKeywords, stripSiteName } from './seo';
+import { kstMonthDay } from './kst';
 
 export type { ColumnPost };
 
@@ -34,7 +35,7 @@ function toPost(r: Row): ColumnPost {
     role: r.role,
     init: r.author.trim().slice(0, 1) || '·',
     color: colorFor(r.author),
-    date: `${d.getMonth() + 1}월 ${d.getDate()}일`,
+    date: kstMonthDay(d),   // 서버는 UTC — 한국 오전에 발행한 글이 어제 날짜로 보이지 않게
     read: `${r.read_min}분`,
     featured: r.featured,
     intro: r.body?.intro ?? [],
@@ -57,10 +58,27 @@ const SELECT = `select slug, cat, title, excerpt, quote, author, role, read_min,
 export async function getColumns(): Promise<ColumnPost[]> {
   const rows = await tryQuery<Row>(
     `${SELECT} where published = true
-      order by featured desc, coalesce(published_at, created_at) desc`,
+      order by featured desc, coalesce(published_at, created_at) desc, id desc`,
   );
   if (!rows || rows.length === 0) return staticColumns;
   return rows.map(toPost);
+}
+
+/** 발행일 최신순(같으면 주소순) — 목록의 '전체 칼럼'과 같은 차례. */
+function byNewest(a: ColumnPost, b: ColumnPost): number {
+  return (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || a.id.localeCompare(b.id);
+}
+
+/**
+ * 상세 하단의 '이전 글 / 다음 글'. 목록 차례에서 바로 앞(더 최근)과 바로 뒤(더 지난) 한 편씩.
+ * 다음 글만 눌러 가면 48편을 한 번씩 다 지나 가장 오래된 글에서 끝난다 — 몇 편 사이를 맴돌지 않는다.
+ * 목록에 없는 글(발행 전 미리보기)이면 둘 다 null.
+ */
+export function neighbors(all: ColumnPost[], id: string): { newer: ColumnPost | null; older: ColumnPost | null } {
+  const ordered = [...all].sort(byNewest);
+  const i = ordered.findIndex(c => c.id === id);
+  if (i < 0) return { newer: null, older: null };
+  return { newer: ordered[i - 1] ?? null, older: ordered[i + 1] ?? null };
 }
 
 export async function getColumn(slug: string): Promise<ColumnPost | null> {

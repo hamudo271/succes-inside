@@ -1,4 +1,5 @@
 import { getSessionUser } from '../../../../lib/auth';
+import { kstStamp } from '../../../../lib/kst';
 import { query } from '../../../../lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -15,8 +16,7 @@ export const dynamic = 'force-dynamic';
 /** pg가 돌려주는 Date를 엑셀이 날짜로 읽는 형식으로. 그대로 String()하면 'Wed Sep 09 2026 …'가 된다. */
 function stampCell(v: unknown): string {
   if (!(v instanceof Date)) return String(v ?? '');
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${v.getFullYear()}-${p(v.getMonth() + 1)}-${p(v.getDate())} ${p(v.getHours())}:${p(v.getMinutes())}`;
+  return kstStamp(v);   // 서버는 UTC — 접수 시각이 9시간 이르게 찍히지 않게
 }
 
 function cell(v: unknown): string {
