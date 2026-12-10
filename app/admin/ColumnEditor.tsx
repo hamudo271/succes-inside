@@ -6,7 +6,7 @@ import { saveColumnAction, type SaveState } from './actions';
 import { useImageInsert, ImageButton, FormatButtons } from './ImageInsert';
 import { SUGGESTED_CATS } from '../columns/cats';
 import {
-  slugify, parseKeywords, textWidth, stripSiteName, clipWidth, SITE, TITLE_SUFFIX, TITLE_MAX, DESC_MIN, DESC_MAX,
+  slugify, parseKeywords, textWidth, stripSiteName, clipWidth, serpTitle, fitDescription, SITE, TITLE_SUFFIX, TITLE_MAX, DESC_MIN, DESC_MAX,
 } from '../../lib/seo';
 import { plainText, links, images as imagesIn } from '../../lib/inline';
 
@@ -60,7 +60,8 @@ const has = (hay: string, needle: string) => !!needle && squash(hay).includes(sq
 const han = (w: number) => `한글 약 ${Math.round(w / 2)}자`;
 
 function audit(a: { title: string; desc: string; slug: string; focus: string; body: string }): Check[] {
-  const tw = textWidth(a.title + TITLE_SUFFIX);
+  const st = serpTitle(a.title);           // 공개 페이지와 같은 규칙 — 넘치면 브랜드 꼬리를 뗀다
+  const tw = textWidth(st.text);
   const dw = textWidth(a.desc);
   const heads = [...a.body.matchAll(/^\s*##\s+(.+?)\s*$/gm)].map(m => m[1]!);
   const rawParas = a.body.split(/\n\s*\n/).map(p => p.trim()).filter(p => p && !/^##\s/.test(p));
@@ -75,9 +76,13 @@ function audit(a: { title: string; desc: string; slug: string; focus: string; bo
 
   return [
     { must: true, ok: !!a.title && tw <= TITLE_MAX, label: '검색 제목 길이',
-      note: !a.title ? '제목이 비어 있습니다' : `${han(tw)} (브랜드명 포함) · 권장 ${han(TITLE_MAX)} 이내` },
+      note: !a.title ? '제목이 비어 있습니다'
+        : st.suffixed ? `${han(tw)} (브랜드명 포함) · 권장 ${han(TITLE_MAX)} 이내`
+        : tw <= TITLE_MAX ? `${han(tw)} — 길어서 브랜드명 없이 나갑니다` : `${han(tw)} — 브랜드명을 빼도 검색 결과에서 잘립니다` },
     { must: true, ok: dw >= DESC_MIN && dw <= DESC_MAX, label: '검색 설명 길이',
-      note: dw === 0 ? '비어 있으면 검색엔진이 본문에서 임의로 뽑습니다' : `${han(dw)} · 권장 한글 ${DESC_MIN / 2}~${DESC_MAX / 2}자` },
+      note: dw === 0 ? '비어 있으면 검색엔진이 본문에서 임의로 뽑습니다'
+        : dw > DESC_MAX ? `${han(dw)} — 넘친 부분은 문장 끝에서 잘라 내보냅니다(미리보기 참고)`
+        : `${han(dw)} · 권장 한글 ${DESC_MIN / 2}~${DESC_MAX / 2}자` },
     { must: true, ok: !!f, label: '핵심 키워드',
       note: f ? `“${f}”` : '키워드 칸의 첫 번째 단어가 핵심 키워드가 됩니다' },
     { must: true, ok: has(a.title, f), label: '핵심 키워드가 제목에',
@@ -111,7 +116,8 @@ export default function ColumnEditor({ initial = {} }: { initial?: EditorValues 
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(initial.publishedAt ?? null);
   const [restore, setRestore] = useState<Draft | null>(null);                 // 불러올 임시 글
-  const submitted = useRef<Fields | null>(null);                               // 저장 눌렀을 때의 값
+  const submitted = useRef<Fields | null>(null);
+  const confirmedTitle = useRef<string | null>(null);   // 긴 제목을 '그래도 저장'한 값                               // 저장 눌렀을 때의 값
   const formRef = useRef<HTMLFormElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [dropping, setDropping] = useState(false);
@@ -226,7 +232,20 @@ export default function ColumnEditor({ initial = {} }: { initial?: EditorValues 
 
       <div className="admEditorGrid">
       <form ref={formRef} action={action} className="admEditor"
-            onSubmit={() => { submitted.current = f; }}
+            onSubmit={e => {
+              // 검색 결과에서 잘리는 제목으로 공개 발행하려 하면 한 번 묻는다. 같은 제목엔 다시 묻지 않는다.
+              const tooLong = f.published && textWidth(serpTitle(effTitle).text) > TITLE_MAX;
+              if (tooLong && confirmedTitle.current !== effTitle) {
+                const shown = clipWidth(serpTitle(effTitle).text, TITLE_MAX + 2);
+                if (!window.confirm(`검색 제목이 길어 검색 결과에서 이렇게 잘립니다.\n\n${shown}\n\n'검색 제목' 칸에 한글 30자 안쪽으로 따로 넣으면 본문 제목은 그대로 두고 검색 결과만 바뀝니다.\n그래도 이대로 저장할까요?`)) {
+                  e.preventDefault();
+                  document.getElementById('f-seo-title')?.focus();
+                  return;
+                }
+                confirmedTitle.current = effTitle;
+              }
+              submitted.current = f;
+            }}
             onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!pending) formRef.current?.requestSubmit(); } }}>
         {id && <input type="hidden" name="id" value={id} />}
 
@@ -362,8 +381,8 @@ export default function ColumnEditor({ initial = {} }: { initial?: EditorValues 
             <div><b>성공인사이드</b><small>{SITE.replace('https://', '')} › columns › {effSlug || '…'}</small></div>
           </div>
           {/* 검색엔진이 자르는 지점에서 같이 자른다 — 잘린 채로 보여야 고친다 */}
-          <h3>{effTitle ? clipWidth(effTitle + TITLE_SUFFIX, TITLE_MAX + textWidth(TITLE_SUFFIX)) : '제목을 쓰면 여기에 보입니다'}</h3>
-          <p className={effDesc ? '' : 'empty'}>{effDesc ? clipWidth(effDesc, DESC_MAX) : '요약이나 검색 설명을 쓰면 여기에 보입니다.'}</p>
+          <h3>{effTitle ? clipWidth(serpTitle(effTitle).text, TITLE_MAX + 2) : '제목을 쓰면 여기에 보입니다'}</h3>
+          <p className={effDesc ? '' : 'empty'}>{effDesc ? fitDescription(effDesc) : '요약이나 검색 설명을 쓰면 여기에 보입니다.'}</p>
         </div>
 
         <h2>공유 카드</h2>

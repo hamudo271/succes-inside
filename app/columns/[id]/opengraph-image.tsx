@@ -86,6 +86,10 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] },
+    {
+      ...size, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }],
+      // 요청마다 1초씩 새로 그리지 않게 — 제목을 고치면 길어야 한 시간 뒤에 바뀐다
+      headers: { 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' },
+    },
   );
 }

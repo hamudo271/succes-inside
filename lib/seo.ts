@@ -43,6 +43,34 @@ export function clipWidth(s: string, max: number): string {
   return out.trimEnd() + '…';
 }
 
+/**
+ * 검색 결과에 실제로 나갈 제목. 브랜드 꼬리(' | 성공인사이드')까지 붙여도 한도 안이면 붙이고,
+ * 넘치면 꼬리를 뗀다 — 어차피 잘려 안 보일 꼬리 대신 글 제목을 한 글자라도 더 보이게.
+ */
+export function serpTitle(title: string): { text: string; suffixed: boolean } {
+  const t = title.trim();
+  return textWidth(t + TITLE_SUFFIX) <= TITLE_MAX ? { text: t + TITLE_SUFFIX, suffixed: true } : { text: t, suffixed: false };
+}
+
+/**
+ * 검색 결과 설명을 한도 안으로. 길면 한도 안의 마지막 문장 끝에서 자르고, 문장 끝이 너무 앞이면
+ * 마지막 띄어쓰기에서 자르고 말줄임표. 검색엔진이 단어 중간에서 자르는 것보다 낫다.
+ */
+export function fitDescription(desc: string, max = DESC_MAX): string {
+  const d = desc.replace(/\s+/g, ' ').trim();
+  if (textWidth(d) <= max) return d;
+  let cut = '', lastSentence = '', lastSpace = '';
+  for (const ch of d) {
+    if (textWidth(cut + ch) > max) break;
+    cut += ch;
+    if (/[.!?。]/.test(ch)) lastSentence = cut;
+    if (ch === ' ') lastSpace = cut;
+  }
+  if (lastSentence && textWidth(lastSentence) >= DESC_MIN) return lastSentence.trim();
+  const base = (lastSpace || cut).trimEnd().replace(/[,·…\-–—:;]+$/, '');
+  return clipWidth(base + '…', max);
+}
+
 export function slugify(input: string, fallback = ''): string {
   const s = input.trim().toLowerCase()
     .replace(/[^a-z0-9가-힣\s-]/g, '')

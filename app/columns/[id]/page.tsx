@@ -7,8 +7,8 @@ import SiteFooter from '../../components/SiteFooter';
 import Para from '../Para';
 import { plainText } from '../../../lib/inline';
 import { getColumns, getColumn, getColumnPreview, neighbors } from '../../../lib/columns';
-import { SITE } from '../../../lib/seo';
-import { ORG_ID, SITE_ID } from '../../../lib/schema';
+import { SITE, serpTitle, fitDescription } from '../../../lib/seo';
+import { ORG_ID, SITE_ID, breadcrumb } from '../../../lib/schema';
 import CtaBand from '../../components/CtaBand';
 import '../columns.css';
 
@@ -29,10 +29,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 
   const title = post.seoTitle || post.title;
-  const description = post.seoDesc || post.excerpt;
+  // 검색 결과 한도에 맞춘 값 — 설명은 문장 끝에서 자르고, 제목은 넘치면 브랜드 꼬리를 뗀다
+  const description = fitDescription(post.seoDesc || post.excerpt);
+  const serp = serpTitle(title);
   const url = `/columns/${post.id}`;
   return {
-    title,
+    title: serp.suffixed ? title : { absolute: serp.text },
     description,
     keywords: post.keywords?.length ? post.keywords : undefined,
     alternates: { canonical: url },
@@ -74,7 +76,7 @@ export default async function ColumnDetail({ params }: Params) {
         '@id': `${url}#article`,
         headline: post.title,
         description: post.seoDesc || post.excerpt,
-        image: [`${url}/opengraph-image`],
+        image: { '@type': 'ImageObject', url: `${url}/opengraph-image`, width: 1200, height: 630 },
         datePublished: post.publishedAt,
         dateModified: post.updatedAt ?? post.publishedAt,
         author,
@@ -86,14 +88,8 @@ export default async function ColumnDetail({ params }: Params) {
         inLanguage: 'ko-KR',
         wordCount,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: '성공인사이드', item: SITE },
-          { '@type': 'ListItem', position: 2, name: '칼럼', item: `${SITE}/columns` },
-          { '@type': 'ListItem', position: 3, name: post.title, item: url },
-        ],
-      },
+      // 다른 페이지와 같은 이름('홈')으로 — 공용 함수를 쓴다
+      breadcrumb([{ name: '칼럼', path: '/columns' }, { name: post.title, path: `/columns/${post.id}` }]),
     ],
   };
 

@@ -31,6 +31,15 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
   agentRules: false,
   poweredByHeader: false,   // 서버 정보 노출 최소화
+  // www.successinside.kr이 같은 내용을 따로 보여주고 있었다 — 검색엔진이 평가를 두 주소로 나누지 않게 대표 주소로 보낸다.
+  async redirects() {
+    return [{
+      source: '/:path*',
+      has: [{ type: 'host', value: 'www.successinside.kr' }],
+      destination: 'https://successinside.kr/:path*',
+      statusCode: 301,
+    }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
