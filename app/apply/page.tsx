@@ -3,6 +3,7 @@ import { pageMeta, SITE } from '../../lib/seo';
 import { breadcrumb, ORG_ID, SITE_ID } from '../../lib/schema';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
+import Email from '../components/Email';
 import ApplyForm from './ApplyForm';
 import './apply.css';
 
@@ -62,7 +63,7 @@ export default async function ApplyPage({
           </p>
           <p className="apAlt">
             양식이 어려우시면 메일로 보내셔도 됩니다.{' '}<br />
-            <a href="mailto:success.inside.kr@gmail.com">success.inside.kr@gmail.com</a>
+            <Email link />
           </p>
         </div>
         <ApplyForm initialType={initialType} />

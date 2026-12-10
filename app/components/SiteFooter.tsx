@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import Logo from './Logo';
 import SubscribeForm from './SubscribeForm';
+import Email from './Email';
 
 export default function SiteFooter() {
   return <footer><div className="wrap">
     <div className="footTop">
       <div>
         <Logo className="wmFooter" />
-        <p>결과가 아니라, 결정을 기록합니다.<br />success.inside.kr@gmail.com · youtube.com/@성공인사이드 · instagram.com/success.inside.youtube</p>
+        <p>결과가 아니라, 결정을 기록합니다.<br /><Email /> · youtube.com/@성공인사이드 · instagram.com/success.inside.youtube</p>
       </div>
       {/* 구독 폼은 여기 한 곳 — 페이지마다 다른 마무리 상자를 두지 않는다 */}
       <div className="footSub" id="subscribe">

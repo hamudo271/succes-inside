@@ -56,7 +56,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko">
+    // data-scroll-behavior — 전역 smooth 스크롤 때문에 글을 넘기면 1초 동안 미끄러지다 72px 아래(고정 머리 높이)에서
+    // 멈췄다. 이 표시가 있어야 Next가 페이지 이동 순간에만 smooth를 끄고 맨 위로 바로 보낸다.
+    <html lang="ko" data-scroll-behavior="smooth">
       <head>
         {/* 모든 페이지가 쓰는 서브셋 — 먼저 받아두면 글자가 늦게 바뀌는 일이 줄어든다 */}
         <link rel="preload" href="/fonts/pretendard-subset.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

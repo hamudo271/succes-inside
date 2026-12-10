@@ -13,11 +13,12 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       // Next.js 런타임은 인라인/eval 스크립트를 사용한다.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      // Cloudflare Web Analytics — 대시보드에서 켜면 엣지가 beacon 스크립트를 넣는다. 막혀 있으면 방문 기록이 0으로 남는다.
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
       "font-src 'self' https://cdn.jsdelivr.net data:",
       "img-src 'self' data: https://i.ytimg.com",           // 유튜브 썸네일
-      "connect-src 'self'",
+      "connect-src 'self' https://cloudflareinsights.com",
       "frame-ancestors 'none'",
       "form-action 'self'",
       "base-uri 'self'",
