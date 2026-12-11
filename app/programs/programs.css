@@ -83,7 +83,7 @@
 .pgWall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .pgStage{grid-column:1/-1;display:block;color:inherit}
 .pgStageImg{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
-  background:var(--wnSurface2);border:1px solid var(--wnLine)}
+  background:linear-gradient(140deg,#2a2724,#1c1a19 70%);border:1px solid var(--wnLine)}
 .pgStageImg img,.pgTile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
 .pgStageImg img.on,.pgTile img.on{opacity:1}
 /* 캡션은 그림 아래 한 줄 — 썸네일에 박힌 글자와 겹치지 않는다 */
@@ -99,7 +99,7 @@
 /* 다음 그림까지 남은 시간 — 자동으로 넘어간다는 걸 말 없이 알린다 */
 .pgStageBar{position:absolute;left:0;top:0;height:2px;width:0;z-index:3;background:var(--wnOrange);animation:pgBar 4800ms linear forwards}
 .pgStageBar.paused{animation-play-state:paused}
-.pgTile{position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--wnSurface2);border:1px solid var(--wnLine);
+.pgTile{position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--thumbPh);border:1px solid var(--wnLine);
   padding:0;cursor:pointer;transition:transform .35s ease,border-color .2s}
 .pgTile img{filter:saturate(.6) brightness(.78);transition:opacity .7s ease,filter .3s}
 .pgTile:hover{transform:translateY(-3px);border-color:#4a453f}

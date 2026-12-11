@@ -141,13 +141,14 @@ export default async function ColumnDetail({ params }: Params) {
         </div></div>
       </article>
 
+      {/* 라벨은 목록 위치('이전/다음')가 아니라 시간으로 — 최신순 목록에서 '이전 글'에 더 늦은 날짜가 붙어 오류처럼 보였다 */}
       {!draft && (
-        <nav className="wrap clSection" aria-label="이전 글과 다음 글">
-          <div className="clHead"><small>칼럼 목록 차례대로</small><h2>이어서 읽기</h2></div>
+        <nav className="wrap clSection" aria-label="더 최근 글과 지난 글">
+          <div className="clHead"><small>발행일 순서대로</small><h2>이어서 읽기</h2></div>
           <div className="clPager">
             {newer ? (
               <Link className="clPage prev" href={`/columns/${newer.id}`} rel="prev">
-                <small><ArrowLeft size={13} /> 이전 글 · {newer.date}</small>
+                <small><ArrowLeft size={13} /> 더 최근 글 · {newer.date}</small>
                 <h3>{newer.title}</h3>
                 <p>{newer.excerpt}</p>
               </Link>
@@ -159,13 +160,13 @@ export default async function ColumnDetail({ params }: Params) {
             )}
             {older ? (
               <Link className="clPage next" href={`/columns/${older.id}`} rel="next">
-                <small>다음 글 · {older.date} <ArrowRight size={13} /></small>
+                <small>지난 글 · {older.date} <ArrowRight size={13} /></small>
                 <h3>{older.title}</h3>
                 <p>{older.excerpt}</p>
               </Link>
             ) : (
               <Link className="clPage next edge" href="/columns">
-                <small>마지막 글입니다 <ArrowRight size={13} /></small>
+                <small>첫 칼럼입니다 <ArrowRight size={13} /></small>
                 <h3>칼럼 목록으로</h3>
               </Link>
             )}

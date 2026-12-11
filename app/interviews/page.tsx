@@ -56,7 +56,7 @@ export default function Interviews() {
       {/* 대표 사례 한 편 + 업종 진입 — 46장을 같은 크기로 늘어놓기 전에 눈이 멈출 곳 */}
       <section className="wrap ivTop">
         <a className="ivFeat" href={watchUrl(FEATURED.id)} target="_blank" rel="noreferrer">
-          <div className="ivFeatImg"><img src={`https://i.ytimg.com/vi/${FEATURED.id}/hq720.jpg`} alt={`${FEATURED.title} — 가장 많이 본 성공인사이드 인터뷰`} loading="lazy" /></div>
+          <div className="ivFeatImg"><img src={`https://i.ytimg.com/vi/${FEATURED.id}/hq720.jpg`} alt={`${FEATURED.title} — 가장 많이 본 성공인사이드 인터뷰`} fetchPriority="high" /></div>
           <div className="ivFeatText">
             <small>가장 많이 본 인터뷰 · {FEATURED.cat}</small>
             <h2>{FEATURED.title}</h2>

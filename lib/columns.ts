@@ -2,7 +2,7 @@ import 'server-only';
 import { tryQuery } from './db';
 import { getSessionUser } from './auth';
 import { columns as staticColumns, type ColumnPost } from '../app/columns/data';
-import { parseKeywords, stripSiteName } from './seo';
+import { parseKeywords, stripSiteName, tidyTitle } from './seo';
 import { kstMonthDay } from './kst';
 
 export type { ColumnPost };
@@ -28,7 +28,7 @@ function toPost(r: Row): ColumnPost {
   return {
     id: r.slug,
     cat: r.cat,
-    title: stripSiteName(r.title),
+    title: tidyTitle(stripSiteName(r.title)),
     excerpt: r.excerpt,
     quote: r.quote,
     author: r.author,
@@ -41,7 +41,7 @@ function toPost(r: Row): ColumnPost {
     intro: r.body?.intro ?? [],
     sections: r.body?.sections ?? [],
     outro: r.body?.outro ?? '',
-    seoTitle: stripSiteName(r.seo_title || '') || undefined,
+    seoTitle: tidyTitle(stripSiteName(r.seo_title || '')) || undefined,
     seoDesc: r.seo_desc || undefined,
     keywords: parseKeywords(r.keywords ?? ''),
     publishedAt: r.published_at ? new Date(r.published_at).toISOString() : undefined,

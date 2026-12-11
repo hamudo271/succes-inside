@@ -22,6 +22,10 @@
   --wnFaint:#6d6963;
   --wnLine:#2b2926;
   --wnLine2:#242220;
+  /* 유튜브 썸네일이 도착하기 전의 자리 — 빈 검은 상자가 아니라 '영상이 들어올 칸'으로 보이게.
+     사진이 오면 그 위를 덮는다. 정지 이미지라 그리기 비용이 없다. */
+  --thumbPh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23ffffff' fill-opacity='.06' stroke='%23ffffff' stroke-opacity='.16'/%3E%3Cpath d='M9.8 7.9v8.2l6.4-4.1z' fill='%23ffffff' fill-opacity='.3'/%3E%3C/svg%3E") center/clamp(22px,22%,44px) no-repeat,
+    linear-gradient(140deg,#2a2724,#1c1a19 70%);
 
   --wnOrange:#ff6b2c;
   --wnOrangeDeep:#ff8b55;
@@ -177,7 +181,7 @@ header{height:72px;position:sticky;top:0;z-index:30;
 
 .face{flex:0 0 252px;display:block}
 .faceShot{display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
-  background:var(--wnSurface2);border:1px solid var(--wnLine)}
+  background:var(--thumbPh);border:1px solid var(--wnLine)}
 /* 유튜브 썸네일의 원색 글씨를 휴지 상태에서 한 단계 눌러 열 전체를 진정시킨다 */
 .faceShot img{width:100%;height:100%;object-fit:cover;display:block;
   filter:saturate(.72) brightness(.9);transition:filter .3s,transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -204,7 +208,7 @@ header{height:72px;position:sticky;top:0;z-index:30;
 .ivGridHome{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4)}
 .ivGridHome .ivCard{display:flex;flex-direction:column;background:none;border:0;border-radius:0}
 .ivGridHome .ivThumb{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;
-  background:var(--wnSurface2)}
+  background:var(--thumbPh)}
 .ivGridHome .ivThumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
 .ivGridHome .ivCard:hover .ivThumb img{transform:scale(1.04)}
 .ivGridHome .ivDur{position:absolute;right:8px;bottom:8px;background:#000000c4;color:#fff;
@@ -288,9 +292,8 @@ header{height:72px;position:sticky;top:0;z-index:30;
 .ctaFacts div{display:flex;flex-direction:column;gap:3px}
 .ctaFacts dd{margin:0;font-size:17px;font-weight:700;letter-spacing:-.4px}
 .ctaFacts dt{font-size:12.5px;color:var(--wnMuted)}
-/* 근거: 먼저 남긴 사장님들의 스틸이 겹쳐 선 열 */
-.ctaProof{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s4);
-  margin-right:calc(-1 * max(24px,(100vw - 1180px)/2 + 24px))} /* 오른쪽 뷰포트 끝까지 스틸이 나간다 */
+/* 두루마리는 본문 폭 안에 선다 — 스틸 시절의 '뷰포트 끝까지' 여백을 남겨 두면 오른쪽 조회수가 화면 가장자리에서 잘린다 */
+.ctaProof{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s4)}
 /* 기록의 두루마리 — 46편이 최신순으로 천천히 올라간다. 위아래는 마스크로 사라지고, 손을 올리면 멈춘다. */
 .ctaRoll{width:100%;height:330px;overflow:hidden;
   mask-image:linear-gradient(#0000,#000 16%,#000 84%,#0000);-webkit-mask-image:linear-gradient(#0000,#000 16%,#000 84%,#0000)}
@@ -352,7 +355,6 @@ footer small{display:block;color:#5f5f5f;border-top:1px solid var(--wnLine);
   .ivGridHome{grid-template-columns:repeat(2,1fr)}
   .showcase{grid-template-columns:1fr;gap:var(--s6)}
   .ctaInner{grid-template-columns:minmax(0,1fr);gap:var(--s5);padding-top:var(--s6);padding-bottom:var(--s6)}
-  .ctaProof{margin-right:0}
   .ctaRoll{height:230px}
   .footTop{grid-template-columns:1fr;gap:var(--s5)}
   .tlHead{grid-template-columns:1fr;gap:var(--s3)}
@@ -469,9 +471,10 @@ footer small{display:block;color:#5f5f5f;border-top:1px solid var(--wnLine);
 
 /* 좁은 화면 — 사장님 열과 같은 가로 스크롤로 */
 @media(max-width:900px){
+  /* scroll-padding이 없으면 스냅이 첫 카드를 패딩 밖(화면 가장자리)으로 끌어당긴다 */
   .ccGrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
     -webkit-overflow-scrolling:touch;scrollbar-width:none;
-    margin-left:-24px;margin-right:-24px;padding:0 24px 4px}
+    margin-left:-24px;margin-right:-24px;padding:0 24px 4px;scroll-padding-inline:24px}
   .ccGrid::-webkit-scrollbar{display:none}
   .ccCard{flex:0 0 232px;scroll-snap-align:start;padding:20px 18px;border-radius:16px}
   .ccCard h3{font-size:16.5px}
@@ -483,4 +486,8 @@ footer small{display:block;color:#5f5f5f;border-top:1px solid var(--wnLine);
   .ccGrid.cols3 .ccCard h3{font-size:16.5px}
   .ccGrid.cols3 .ccDesc{font-size:12.5px}
   .ccGrid.cols3 .ccFace{height:53%;right:-12%}
+}
+/* 620px 아래에서 .wrap 여백이 18px로 줄어든다 — 가로 스크롤 열도 같은 폭만큼만 밖으로 낸다(24px이면 6px 넘쳐 페이지가 옆으로 밀린다) */
+@media(max-width:620px){
+  .ccGrid{margin-left:-18px;margin-right:-18px;padding:0 18px 4px;scroll-padding-inline:18px}
 }

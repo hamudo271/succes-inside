@@ -23,6 +23,12 @@ export const DESC_MAX = 160;
  * 제목 끝에 사람이 적어 넣은 사이트명을 뗀다 — "… | 성공인사이드", "…｜성공인사이드", "… - 성공인사이드".
  * 꼬리는 layout의 title.template이 붙이므로, 적어 두면 검색 결과에 두 번 나온다.
  */
+/** 제목의 흔한 입력 실수 — 쉼표·마침표 앞 띄어쓰기('창업 , 15억'), 겹친 공백 — 를 화면에 내기 전에 다듬는다.
+ *  DB 원문은 그대로 두고 보여 줄 때만. 한국어 문장부호 앞에는 띄어쓰기가 오지 않는다. */
+export function tidyTitle(title: string): string {
+  return title.replace(/\s+([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
 export function stripSiteName(title: string): string {
   let t = title.trim();
   for (;;) {

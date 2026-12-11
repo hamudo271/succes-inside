@@ -108,7 +108,8 @@
 .clPull{background:var(--wnSurface2);border:1px solid var(--wnLine);border-radius:12px;color:var(--wnInk);padding:26px 30px;margin:34px 0}
 .clPull i{display:none}
 .clPull p{font-size:17px;line-height:1.7;letter-spacing:-.3px;color:var(--wnInk);margin:0}
-.clOutro{border-top:1px solid var(--wnLine);padding-top:26px;margin-top:36px}
+/* .clArt p(0,1,1)가 여백을 덮지 않도록 같은 높이로 */
+.clArt .clOutro{border-top:1px solid var(--wnLine);padding-top:26px;margin-top:36px}
 
 .clWriterCard{display:flex;align-items:center;gap:16px;border-top:1px solid var(--wnLine);border-bottom:1px solid var(--wnLine);padding:22px 0;margin-top:48px}
 .clByline{display:flex;flex-direction:column}

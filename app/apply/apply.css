@@ -4,7 +4,8 @@
   padding-top:72px;padding-bottom:112px}
 
 .apIntro h1{font-size:clamp(30px,3.2vw,42px);line-height:1.28;letter-spacing:-.03em;margin:0 0 20px;font-weight:800}
-.apIntro>p{color:var(--wnInk2);font-size:15.5px;line-height:1.8;margin:0;max-width:40ch}
+/* 도입 문단에만 — '.apIntro>p'로 쓰면 같은 자리의 .apFlow·.apAlt까지 덮어 여백·글자 크기가 무너진다 */
+.apLead{color:var(--wnInk2);font-size:15.5px;line-height:1.8;margin:0;max-width:40ch}
 
 /* 무엇을 적으면 되는지 — 왼쪽 라벨은 주황, 오른쪽은 풀어쓴 말 */
 .apHints{margin:40px 0 0;padding:0;border-top:1px solid var(--wnLine)}
@@ -68,7 +69,7 @@ input.hp{position:absolute!important;width:1px!important;height:1px!important;pa
 @media(max-width:900px){
   .apWrap{grid-template-columns:1fr;gap:48px;padding-top:44px;padding-bottom:72px}
   .apIntro h1 br{display:none}
-  .apIntro>p{max-width:none}
+  .apLead{max-width:none}
 }
 @media(max-width:620px){
   .apHints>div{grid-template-columns:1fr;gap:4px;padding:14px 0}
